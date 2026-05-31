@@ -11,6 +11,7 @@ import { adapter as cursor } from "./cursor.js";
 import { adapter as droid } from "./droid.js";
 import { adapter as geminiCli } from "./gemini-cli.js";
 import { adapter as hermes } from "./hermes.js";
+import { adapter as kimi } from "./kimi.js";
 import { adapter as kiro } from "./kiro.js";
 import { adapter as openclaw } from "./openclaw.js";
 import { adapter as openhuman } from "./openhuman.js";
@@ -23,6 +24,7 @@ export const ADAPTERS: readonly ConnectAdapter[] = [
   claudeCode,
   copilotCli,
   codex,
+  kimi,
   cursor,
   geminiCli,
   qwen,

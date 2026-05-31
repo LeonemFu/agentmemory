@@ -1,0 +1,22 @@
+{
+  "name": "agentmemory",
+  "version": "0.9.24",
+  "description": "Persistent memory for AI coding agents -- recall/remember skills for Kimi Code. Pair with `agentmemory connect kimi` to wire the MCP tools and lifecycle hooks (Kimi plugins cannot carry hooks themselves).",
+  "keywords": ["memory", "context", "recall", "mcp"],
+  "author": {
+    "name": "Rohit Ghumare",
+    "url": "https://github.com/rohitg00"
+  },
+  "license": "Apache-2.0",
+  "homepage": "https://github.com/rohitg00/agentmemory",
+  "skills": ["./skills/", "./.kimi-plugin/skills/"],
+  "sessionStart": {
+    "skill": "using-agentmemory"
+  },
+  "interface": {
+    "displayName": "agentmemory",
+    "shortDescription": "Persistent memory: recall past sessions, remember decisions",
+    "developerName": "Rohit Ghumare",
+    "websiteURL": "https://github.com/rohitg00/agentmemory"
+  }
+}

@@ -34,6 +34,7 @@ agentmemory is a persistent memory system for AI coding agents, built on iii-eng
 5. `test/export-import.test.ts` — version assertion
 6. `plugin/.claude-plugin/plugin.json` — version field
 7. `plugin/plugin.json` (when present) — version field
+8. `plugin/.kimi-plugin/plugin.json` — version field
 
 **When adding new KV scopes:**
 1. `src/state/schema.ts` — add to the KV object

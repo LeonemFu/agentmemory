@@ -489,6 +489,31 @@ agentmemory connect codex --with-hooks
 
 This adds an idempotent block to `~/.codex/hooks.json` referencing absolute paths to the bundled scripts (no `${CLAUDE_PLUGIN_ROOT}` expansion needed at user-scope). Re-run the same command after upgrading agentmemory to refresh paths. User entries in the same file are preserved; only previous agentmemory entries are replaced.
 
+### Kimi Code
+
+```bash
+# 1. start the memory server in a separate terminal
+npx @agentmemory/agentmemory
+
+# 2. wire MCP + lifecycle hooks into Kimi Code
+agentmemory connect kimi
+```
+
+`agentmemory connect kimi` writes two files under `~/.kimi-code` (or `$KIMI_CODE_HOME`):
+
+- `mcp.json` — merges `mcpServers.agentmemory` (the `@agentmemory/mcp` stdio server; 53 tools when `AGENTMEMORY_URL` points at a running server, 7 locally). Tools surface as `mcp__agentmemory__*`.
+- `config.toml` — adds an idempotent, sentinel-delimited `[[hooks]]` block wiring 10 lifecycle events (`SessionStart`, `UserPromptSubmit`, `PreToolUse`, `PostToolUse`, `PostToolUseFailure`, `PreCompact`, `SubagentStart`, `SubagentStop`, `Stop`, `SessionEnd`) to absolute paths under the bundled `plugin/` dir. Re-run with `--force` after upgrading agentmemory to refresh paths; your own `[[hooks]]` and config are preserved.
+
+Unlike Claude Code and Codex, **a Kimi plugin cannot register hooks** — the plugin loader ignores the `hooks` field — so `connect kimi` is the only way to get lifecycle capture. Open a new session (`/new`) after wiring so Kimi picks up the MCP server and hooks.
+
+The Kimi plugin (8 skills + a session-start primer) is complementary. During local development install it by path:
+
+```bash
+/plugins install /absolute/path/to/agentmemory/plugin
+```
+
+Remote `/plugins install <github-url>` support lands once the manifest is packaged at a repo root or release zip — `connect kimi` already delivers the full hook + MCP experience without it.
+
 ### GitHub Copilot CLI
 
 ```bash
@@ -597,6 +622,7 @@ The agentmemory entry is the **same MCP server block** across every host that us
 | **OpenClaw** | OpenClaw MCP config | Same `mcpServers` block, or use the deeper [memory plugin](integrations/openclaw/). |
 | **Codex CLI (MCP only)** | `.codex/config.toml` | TOML shape: `codex mcp add agentmemory -- npx -y @agentmemory/mcp`, or add `[mcp_servers.agentmemory]` manually. |
 | **Codex CLI (full plugin)** | Codex plugin marketplace | `codex plugin marketplace add rohitg00/agentmemory` then `codex plugin add agentmemory@agentmemory`. Registers MCP + 6 lifecycle hooks (SessionStart, UserPromptSubmit, PreToolUse, PostToolUse, PreCompact, Stop) + 8 skills. On Codex Desktop, also run `agentmemory connect codex --with-hooks` until [openai/codex#16430](https://github.com/openai/codex/issues/16430) lands — plugin hooks are currently silent there. |
+| **Kimi Code** | `~/.kimi-code/mcp.json` + `~/.kimi-code/config.toml` | `agentmemory connect kimi` writes the standard `mcpServers` block AND a sentinel-delimited `[[hooks]]` block (10 lifecycle events). Kimi plugins can't carry hooks, so connect wires both surfaces. Skills install via `/plugins install <path>/agentmemory/plugin`. Honors `KIMI_CODE_HOME`. |
 | **OpenCode (MCP only)** | `opencode.json` | Different shape — top-level `mcp` key, command as array: `{"mcp": {"agentmemory": {"type": "local", "command": ["npx", "-y", "@agentmemory/mcp"], "enabled": true}}}`. |
 | **OpenCode (full plugin)** | `plugin/opencode/` | 22 auto-capture hooks covering session lifecycle, messages, tools, errors. Two slash commands (`/recall`, `/remember`). Copy `plugin/opencode/` into your OpenCode workspace and add the plugin entry to `opencode.json`. See [`plugin/opencode/README.md`](plugin/opencode/README.md) for the full hook table + gap analysis. |
 | **pi** | `~/.pi/agent/extensions/agentmemory` | Copy [`integrations/pi`](integrations/pi/) and restart pi. |
